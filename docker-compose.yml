@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+
+  coordinator:
+    image: citusdata/citus:12.1
+    container_name: coordinator
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: clinica
+    ports:
+      - "5432:5432"
+    networks:
+      - net-hospital
+
+  worker1:
+    image: citusdata/citus:12.1
+    container_name: worker1
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: clinica
+    networks:
+      - net-hospital
+
+  worker2:
+    image: citusdata/citus:12.1
+    container_name: worker2
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: clinica
+    networks:
+      - net-hospital
+
+  worker3:
+    image: citusdata/citus:12.1
+    container_name: worker3
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: clinica
+    networks:
+      - net-hospital
+
+  app-backend:
+    build: ./app-backend
+    container_name: app-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: coordinator
+      DB_PORT: 5432
+      DB_NAME: clinica
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    depends_on:
+      - coordinator
+    networks:
+      - net-hospital
+      
+networks:
+  net-hospital:
+    external: true
+    name: net-hospital
